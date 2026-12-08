@@ -21,14 +21,27 @@ import type {
 export const authApi = {
   login: async (payload: LoginPayload) => {
     const { data } = await apiClient.post<LoginResponse>('/auth/login', payload);
+    if (typeof data !== 'object' || data === null || !data.access_token || !data.user) {
+      throw new Error(
+        'Invalid API response. Verify VITE_API_BASE_URL points to your FastAPI backend (/api/v1).'
+      );
+    }
     return data;
   },
   register: async (payload: RegisterPayload) => {
     const { data } = await apiClient.post<RegisterResponse>('/auth/register', payload);
+    if (typeof data !== 'object' || data === null || !data.user) {
+      throw new Error(
+        'Invalid API response. Verify VITE_API_BASE_URL points to your FastAPI backend (/api/v1).'
+      );
+    }
     return data;
   },
   me: async () => {
     const { data } = await apiClient.get<AuthUser>('/auth/me');
+    if (typeof data !== 'object' || data === null || !data.id) {
+      throw new Error('Invalid profile response from API.');
+    }
     return data;
   },
   logout: async (refreshToken: string) => {
