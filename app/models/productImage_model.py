@@ -11,9 +11,9 @@ class ProductImage(Base):
 
     id:Mapped[uuid.UUID] = mapped_column(primary_key = True,default = uuid.uuid4)
 
-    product_id:Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id"),nullable=False)
+    product_id:Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"),nullable=False,index=True)
 
-    url:Mapped[str] = mapped_column(String(100),nullable = False)
+    url:Mapped[str] = mapped_column(String(500),nullable = False)
 
     is_primary:Mapped[bool]  = mapped_column(Boolean)
 

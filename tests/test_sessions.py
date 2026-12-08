@@ -181,3 +181,19 @@ async def test_refresh_after_logout(client):
     )
 
     assert refresh_response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_sessions_list_requires_admin_and_masks_tokens(client, admin_client):
+    unauth_response = await client.get("/api/v1/sessions/")
+    assert unauth_response.status_code == 401
+
+    admin_response = await admin_client["client"].get(
+        "/api/v1/sessions/",
+        headers=admin_client["headers"],
+    )
+    assert admin_response.status_code == 200
+    payload = admin_response.json()
+    assert len(payload["data"]) >= 1
+    assert "token_preview" in payload["data"][0]
+    assert "token" not in payload["data"][0]

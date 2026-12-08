@@ -1,5 +1,25 @@
 # Product Management System
 
+A production-ready full-stack **Product Management System** built with **React (TypeScript + Vite + Tailwind CSS)**, **FastAPI (Python 3.11)**, **PostgreSQL 16**, and **Docker Compose + Nginx**.
+
+## Full-Stack Production Quick Start (Docker)
+
+1. Copy `.env.example` to `.env` and update secrets (`SECRET_KEY`, `POSTGRES_PASSWORD`, `FIRST_ADMIN_PASSWORD`):
+   ```bash
+   cp .env.example .env
+   python app/core/key.py
+   ```
+2. Build and start PostgreSQL, FastAPI (auto-running `alembic upgrade head` and optional admin seed), and the React Nginx frontend:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Open the application:
+   - **Frontend UI:** `http://localhost:3000`
+   - **API Docs (via Nginx proxy):** `http://localhost:3000/docs`
+   - **Direct Backend API:** `http://localhost:8000`
+
+---
+
 A production-oriented asynchronous REST API backend for managing products, categories,
 product images, users, and refresh-token sessions. Built with FastAPI on an async
 SQLAlchemy / PostgreSQL stack, with JWT authentication, role-based authorization,

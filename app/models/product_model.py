@@ -15,13 +15,13 @@ class Product(Base):
 
     name : Mapped[str] = mapped_column(String(100),unique=True,nullable=False)
 
-    category_id : Mapped[uuid.UUID ] = mapped_column(ForeignKey("categories.id"),nullable=False)
+    category_id : Mapped[uuid.UUID ] = mapped_column(ForeignKey("categories.id"),nullable=False,index=True)
 
-    price : Mapped[Decimal] = mapped_column(Numeric(10,2),nullable=False)
+    price : Mapped[Decimal] = mapped_column(Numeric(10,2),nullable=False,index=True)
 
     stock : Mapped[int] = mapped_column(Integer,nullable=False)
 
-    status : Mapped[str ]= mapped_column(String(20),nullable=False)
+    status : Mapped[str ]= mapped_column(String(20),nullable=False,index=True)
 
     description : Mapped[str] = mapped_column(Text)
 

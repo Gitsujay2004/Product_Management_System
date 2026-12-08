@@ -26,6 +26,9 @@ from app.core.rate_limiter import limiter
 # TEST DATABASE
 # ============================================================
 
+if not settings.TEST_DATABASE_URL:
+    raise RuntimeError("TEST_DATABASE_URL must be configured to run the test suite.")
+
 test_engine = create_async_engine(
     settings.TEST_DATABASE_URL,
     echo=False,

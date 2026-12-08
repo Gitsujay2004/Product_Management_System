@@ -46,7 +46,7 @@ async def create_product(
     for image in images:
         new_image = ProductImage(
             product_id=new_product.id,
-            url=image.url,
+            url=str(image.url),
             is_primary=image.is_primary
         )
 

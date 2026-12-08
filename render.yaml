@@ -1,3 +1,9 @@
+databases:
+  - name: product-management-db
+    databaseName: product_management
+    user: postgres
+    plan: free
+
 services:
   - type: web
     name: product-management-api
@@ -5,22 +11,35 @@ services:
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /api/v1/health/readiness
     envVars:
       - key: DATABASE_URL
         sync: false
-
-      - key: TEST_DATABASE_URL
-        sync: false
-
       - key: SECRET_KEY
-        sync: false
-
+        generateValue: true
       - key: ALGORITHM
         value: HS256
-
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"
-
       - key: REFRESH_TOKEN_EXPIRE_DAYS
         value: "7"
+      - key: SQL_ECHO
+        value: "false"
+      - key: ALLOWED_HOSTS
+        value: "*"
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: product-management-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

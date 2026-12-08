@@ -40,7 +40,9 @@ async def register(
         "user": {
             "id": str(user.id),
             "username": user.username,
-            "email": user.email
+            "email": user.email,
+            "role": user.role,
+            "is_active": user.is_active,
         }
     }
 
@@ -69,12 +71,14 @@ async def login(
     return {
         "message": "Login successful",
         "access_token": access_token,
-        "refresh_token":refresh_token,
+        "refresh_token": refresh_token,
         "token_type": "bearer",
         "user": {
             "id": str(user.id),
             "username": user.username,
-            "email": user.email
+            "email": user.email,
+            "role": user.role,
+            "is_active": user.is_active,
         }
     }
 
@@ -87,7 +91,9 @@ async def get_my_profile(
     return {
         "id": str(current_user.id),
         "username": current_user.username,
-        "email": current_user.email
+        "email": current_user.email,
+        "role": current_user.role,
+        "is_active": current_user.is_active,
     }
 
 @router.post("/refresh")

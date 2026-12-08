@@ -33,9 +33,9 @@ async def get_current_user(
     user_id = payload.get("sub")
 
     if user_id is None:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid token"
+        raise UnauthorizedException(
+            message="Invalid token",
+            error_code="INVALID_TOKEN"
         )
 
     try:

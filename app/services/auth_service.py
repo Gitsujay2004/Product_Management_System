@@ -1,11 +1,19 @@
+from uuid import UUID
+from datetime import datetime, timedelta, timezone
+
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from datetime import datetime,timedelta,timezone
-from app.core.settings import settings  
 
-from app.core.security import create_access_token, hash_password,verify_password,create_refresh_token,verify_access_token,verify_refresh_token
-from app.repositories import user_repo,session_repo
-from uuid import UUID
+from app.core.settings import settings
+from app.core.security import (
+    create_access_token,
+    hash_password,
+    verify_password,
+    create_refresh_token,
+    verify_refresh_token,
+)
+from app.exceptions.custom_exceptions import ForbiddenException
+from app.repositories import user_repo, session_repo
 
 async def register_user(
     db: AsyncSession,
@@ -44,17 +52,19 @@ async def register_user(
         password=hashed_password
     )
 
-async def login_user(db:AsyncSession,email:str,password:str):
-
-    user = await user_repo.get_user_by_email(db=db,email=email)
-
-    if user is None:
-        raise HTTPException(status_code=401,detail="Invalid email or password")
+async def login_user(db: AsyncSession, email: str, password: str):
+    user = await user_repo.get_user_by_email(db=db, email=email)
 
     if user is None:
-        raise HTTPException(status_code=401,detail="Invalid email or password")
+        raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    password_valid = verify_password(password,user.password)
+    if not user.is_active:
+        raise ForbiddenException(
+            message="User account is inactive",
+            error_code="ACCOUNT_INACTIVE"
+        )
+
+    password_valid = verify_password(password, user.password)
 
     if not password_valid:
         return None
@@ -127,19 +137,20 @@ async def refresh_access_token(
         )
         return None
 
-    # 6. Check user exists
+    # 6. Check user exists and is active
     user = await user_repo.get_user_by_id(
         db=db,
         user_id=user_uuid
     )
 
-    if user is None:
+    if user is None or not user.is_active:
         return None
 
     # 7. Create new access token
     token_data = {
         "sub": str(user.id),
-        "email": user.email
+        "email": user.email,
+        "role": user.role,
     }
 
     new_access_token = create_access_token(

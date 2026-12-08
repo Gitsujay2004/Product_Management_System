@@ -3,18 +3,26 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.dependencies import require_admin
 from app.database.session import get_db
 from app.schemas.session_schema import (
     SessionCreate,
-    SessionUpdate
+    SessionUpdate,
 )
 from app.services import session_service
 
 
 router = APIRouter(
     prefix="/sessions",
-    tags=["Sessions"]
+    tags=["Sessions"],
+    dependencies=[Depends(require_admin)],
 )
+
+
+def _mask_token(token: str) -> str:
+    if len(token) <= 16:
+        return "****"
+    return f"{token[:8]}...{token[-6:]}"
 
 
 # CREATE SESSION
@@ -24,7 +32,7 @@ async def create_session(
     session_data: SessionCreate,
     db: AsyncSession = Depends(get_db)
 ):
-    await session_service.create_session(
+    created = await session_service.create_session(
         db=db,
         user_id=session_data.user_id,
         token=session_data.token,
@@ -32,7 +40,13 @@ async def create_session(
     )
 
     return {
-        "message": "session inserted successfully"
+        "message": "session inserted successfully",
+        "data": {
+            "id": str(created.id),
+            "user_id": str(created.user_id),
+            "token_preview": _mask_token(created.token),
+            "expires_at": created.expires_at,
+        },
     }
 
 
@@ -52,8 +66,9 @@ async def get_sessions(
             {
                 "id": str(session.id),
                 "user_id": str(session.user_id),
-                "token": session.token,
-                "expires_at": session.expires_at
+                "token_preview": _mask_token(session.token),
+                "expires_at": session.expires_at,
+                "created_at": session.created_at,
             }
             for session in sessions
         ]
@@ -83,8 +98,9 @@ async def get_session_by_id(
         "data": {
             "id": str(session.id),
             "user_id": str(session.user_id),
-            "token": session.token,
-            "expires_at": session.expires_at
+            "token_preview": _mask_token(session.token),
+            "expires_at": session.expires_at,
+            "created_at": session.created_at,
         }
     }
 
@@ -119,7 +135,7 @@ async def update_session(
         "message": "session updated successfully",
         "data": {
             "id": str(updated_session.id),
-            "token": updated_session.token,
+            "token_preview": _mask_token(updated_session.token),
             "expires_at": updated_session.expires_at
         }
     }

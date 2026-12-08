@@ -52,10 +52,14 @@ async def test_create_product_image(admin_client):
 
 # GET ALL PRODUCT IMAGES
 @pytest.mark.asyncio
-async def test_get_product_images(client):
+async def test_get_product_images(admin_client):
+
+    client = admin_client["client"]
+    headers = admin_client["headers"]
 
     response = await client.get(
-        "/api/v1/product-images/"
+        "/api/v1/product-images/",
+        headers=headers
     )
 
     assert response.status_code == 200
@@ -64,6 +68,14 @@ async def test_get_product_images(client):
 
     assert data["message"] == "product images fetched successfully"
     assert "data" in data
+
+
+@pytest.mark.asyncio
+async def test_get_product_images_without_token(client):
+
+    response = await client.get("/api/v1/product-images/")
+
+    assert response.status_code == 401
 
 
 # GET PRODUCT IMAGE BY ID
@@ -116,7 +128,8 @@ async def test_get_product_image_by_id(admin_client):
 
     # Get all images and find the created image
     images_response = await client.get(
-        "/api/v1/product-images/"
+        "/api/v1/product-images/",
+        headers=headers
     )
 
     assert images_response.status_code == 200
@@ -131,7 +144,8 @@ async def test_get_product_image_by_id(admin_client):
     image_id = image["id"]
 
     response = await client.get(
-        f"/api/v1/product-images/{image_id}"
+        f"/api/v1/product-images/{image_id}",
+        headers=headers
     )
 
     assert response.status_code == 200
@@ -147,10 +161,14 @@ async def test_get_product_image_by_id(admin_client):
 
 # GET PRODUCT IMAGE - NOT FOUND
 @pytest.mark.asyncio
-async def test_get_product_image_not_found(client):
+async def test_get_product_image_not_found(admin_client):
+
+    client = admin_client["client"]
+    headers = admin_client["headers"]
 
     response = await client.get(
-        "/api/v1/product-images/00000000-0000-0000-0000-000000000000"
+        "/api/v1/product-images/00000000-0000-0000-0000-000000000000",
+        headers=headers
     )
 
     assert response.status_code == 404
@@ -209,7 +227,8 @@ async def test_update_product_image(admin_client):
     assert create_response.status_code == 200
 
     images_response = await client.get(
-        "/api/v1/product-images/"
+        "/api/v1/product-images/",
+        headers=headers
     )
 
     images = images_response.json()["data"]
@@ -314,7 +333,8 @@ async def test_delete_product_image(admin_client):
     assert create_response.status_code == 200
 
     images_response = await client.get(
-        "/api/v1/product-images/"
+        "/api/v1/product-images/",
+        headers=headers
     )
 
     images = images_response.json()["data"]
@@ -338,7 +358,8 @@ async def test_delete_product_image(admin_client):
     assert data["message"] == "product image deleted successfully"
 
     get_response = await client.get(
-        f"/api/v1/product-images/{image_id}"
+        f"/api/v1/product-images/{image_id}",
+        headers=headers
     )
 
     assert get_response.status_code == 404

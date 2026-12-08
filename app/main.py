@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 import logging
 
 from app.core.logging import setup_logging
+from app.core.settings import settings
 from fastapi.encoders import jsonable_encoder
 
 
@@ -66,19 +67,14 @@ app.add_middleware(
 #Trust host middleware
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=[
-        "localhost",
-        "127.0.0.1"
-    ]
+    allowed_hosts=settings.allowed_hosts_list
 )
 
 #CORs configuration 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",  # don't use allow_origins=["*"] 
-    ],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
