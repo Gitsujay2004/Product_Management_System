@@ -1,7 +1,7 @@
 databases:
   - name: product-management-db
     databaseName: product_management
-    user: postgres
+    user: pms_user
     plan: free
 
 services:
@@ -14,7 +14,9 @@ services:
     healthCheckPath: /api/v1/health/readiness
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: product-management-db
+          property: connectionString
       - key: SECRET_KEY
         generateValue: true
       - key: ALGORITHM

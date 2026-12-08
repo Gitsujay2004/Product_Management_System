@@ -41,6 +41,10 @@ class Settings(BaseSettings):
                 f"postgresql+asyncpg://{encoded_user}:{encoded_password}"
                 f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
             )
+        elif self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = self.DATABASE_URL.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif self.DATABASE_URL.startswith("postgresql://"):
+            self.DATABASE_URL = self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
         elif not self.DATABASE_URL:
             raise ValueError("DATABASE_URL or POSTGRES_* settings must be provided")
         return self
